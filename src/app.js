@@ -137,7 +137,7 @@
     g.clearRect(0,0,width,height); g.fillStyle='#111720';g.fillRect(0,0,width,height);
     if(cameraOnly){
       const cam=camAt(f),scale=Math.min(width/OUT_W,height/OUT_H)*cam.zoom;
-      g.save();g.translate(width/2,height/2);g.scale(scale,scale);g.translate(-OUT_W/2,-OUT_H/2);g.save();g.translate(-cam.x,-cam.y);S.objects.forEach(o=>drawObject(g,o,f,false));g.restore();g.restore();return;
+      g.save();g.scale(scale,scale);g.save();g.translate(-cam.x,-cam.y);S.objects.forEach(o=>drawObject(g,o,f,false));g.restore();g.restore();return;
     }
     const m=metrics();g.save();g.translate(m.ox,m.oy);g.scale(m.scale,m.scale);
     g.fillStyle='#171e28';g.fillRect(0,0,W,H);g.strokeStyle='#263140';g.lineWidth=1/m.scale;
@@ -221,15 +221,15 @@
     const r=canvas.getBoundingClientRect(),p=worldAt(e.clientX-r.left,e.clientY-r.top);
     $('canvasCoordinates').textContent='X '+Math.round(p.x)+' · Y '+Math.round(p.y);
     if(S.drag?.kind==='pan'){S.panX=S.drag.px+e.clientX-S.drag.sx;S.panY=S.drag.py+e.clientY-S.drag.sy;render();return;}
-    if(S.drag?.kind==='camera'){const m=metrics();S.camera.x=S.drag.x+(e.clientX-S.drag.sx)/m.scale;S.camera.y=S.drag.y+(e.clientY-S.drag.sy)/m.scale;dirty();render();return;}
-    if(S.drag?.kind==='object'){const o=S.objects.find(x=>x.id===S.drag.id);if(o){o.x=S.drag.x+p.x-S.drag.sx;o.y=S.drag.y+p.y-S.drag.sy;dirty();inspector();render();}return;}
+    if(S.drag?.kind==='camera'){const m=metrics();S.camera.x=S.drag.x+(e.clientX-S.drag.sx)/m.scale;S.camera.y=S.drag.y+(e.clientY-S.drag.sy)/m.scale;if(S.camera.keys.length){S.camera.keys=S.camera.keys.filter(k=>k.frame!==S.frame);S.camera.keys.push({frame:S.frame,values:{x:S.camera.x,y:S.camera.y,zoom:S.camera.zoom}});}dirty();render();return;}
+    if(S.drag?.kind==='object'){const o=S.objects.find(x=>x.id===S.drag.id);if(o){o.x=S.drag.x+p.x-S.drag.sx;o.y=S.drag.y+p.y-S.drag.sy;if(o.keys&&o.keys.length){const v={x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,opacity:o.opacity??1,scale:o.scale||1};o.keys=o.keys.filter(k=>k.frame!==S.frame);o.keys.push({frame:S.frame,values:v,ease:'ease'});}dirty();inspector();render();}return;}
     if(S.drawing){if(S.drawing.kind==='path')S.drawing.points.push(p);else S.drawing.points[1]=p;render();}
   }
   function pointerUp(){
     if(S.drawing){const d=S.drawing;S.drawing=null;
       if(d.kind==='path' && d.points.length>1){const xs=d.points.map(p=>p.x),ys=d.points.map(p=>p.y),minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
         add({type:'path',name:'Brush stroke',points:d.points,color:d.color,brush:d.brush,x:minX,y:minY,w:Math.max(1,maxX-minX),h:Math.max(1,maxY-minY)});
-      }else if(d.kind!=='path'){const a=d.points[0],b=d.points[1];add({type:d.kind==='rect'?'rect':d.kind,name:d.kind[0].toUpperCase()+d.kind.slice(1),x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.max(2,Math.abs(b.x-a.x)),h:Math.max(2,Math.abs(b.y-a.y)),color:d.color,lineWidth:d.brush});}
+      }else if(d.kind!=='path'){const a=d.points[0],b=d.points[1];add({type:d.kind==='rect'?'rect':d.kind,name:d.kind[0].toUpperCase()+d.kind.slice(1),x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.max(2,Math.abs(b.x-a.x)),h:Math.max(2,Math.abs(b.y-a.y)),points:d.kind==='line'?[a,b]:undefined,color:d.color,lineWidth:d.brush});}
     } S.drag=null;render();
   }
   function addEffect(type){
