@@ -25,7 +25,8 @@
   function worldAt(sx, sy) { const m = metrics(); return { x: (sx - m.ox) / m.scale, y: (sy - m.oy) / m.scale }; }
   function setTool(tool) {
     S.tool = tool;
-    document.querySelectorAll('.canvas-tool[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+    document.querySelectorAll('.canvas-tool[data-tool],.tool-row[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+    canvas.style.cursor = tool === 'select' ? 'default' : tool === 'camera' ? 'move' : tool === 'pan' ? 'grab' : 'crosshair';
     const names = { select: 'Select and move', camera: 'Move camera frame', pan: 'Pan workspace', draw: 'Brush selected', erase: 'Eraser selected', rect: 'Draw rectangle', ellipse: 'Draw ellipse', line: 'Draw line' };
     toast(names[tool] || 'Ready');
   }
@@ -259,6 +260,7 @@
     $('uploadDrop').ondrop=e=>{e.preventDefault();$('uploadDrop').classList.remove('dragover');importFiles(e.dataTransfer.files);};
     wrap.ondragover=e=>e.preventDefault();wrap.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files?.length)importFiles(e.dataTransfer.files);};
     document.querySelectorAll('.panel-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.panel-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-content').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab+'Tab'));});
+    $('brushToolBtn').onclick=()=>setTool('draw');$('eraserToolBtn').onclick=()=>setTool('erase');
     $('addRectBtn').onclick=rect;$('addTextBtn').onclick=textLayer;$('addCameraBtn').onclick=()=>{S.camera.x=660;S.camera.y=390;S.selected=null;inspector();render();toast('Camera centered');};
     document.querySelectorAll('.effect-card').forEach(b=>b.onclick=()=>addEffect(b.dataset.effect));
     $('zoomInBtn').onclick=()=>{S.zoom=clamp(S.zoom*1.2,.2,5);$('zoomLabel').textContent=Math.round(S.zoom*100)+'%';render();};
@@ -303,7 +305,7 @@
     window.addEventListener('resize',resize);
   }
   function init(){
-    addTools();events();resize();tracks();inspector();assets();
+    addTools();events();resize();tracks();inspector();assets();setTool('draw');
     const saved=localStorage.getItem('frameforge-project');if(saved){try{load(JSON.parse(saved));}catch(e){}}
     setInterval(()=>{try{localStorage.setItem('frameforge-project',JSON.stringify(saveData()));$('saveState').textContent='Autosaved';}catch(e){}},12000);
     $('cameraZoom').value=String(Math.round(S.camera.zoom*100));$('cameraZoomOutput').textContent=Math.round(S.camera.zoom*100)+'%';$('zoomLabel').textContent='100%';toast('Ready — select Brush and draw on the canvas');
