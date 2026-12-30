@@ -39,6 +39,9 @@
           </button>
           <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden />
           <div class="asset-list" id="assetList"><div class="empty-note">Your imported images will appear here.</div></div>
+          <div class="section-heading scene-heading"><span>DRAW TOOLS</span></div>
+          <button class="tool-row" id="brushToolBtn" data-tool="draw"><span class="tool-glyph">✎</span><span><b>Brush</b><small>Draw freely on the canvas</small></span><kbd>B</kbd></button>
+          <button class="tool-row" id="eraserToolBtn" data-tool="erase"><span class="tool-glyph">◩</span><span><b>Eraser</b><small>Remove brush strokes</small><kbd>E</kbd></button>
           <div class="section-heading scene-heading"><span>SCENE TOOLS</span></div>
           <button class="tool-row" id="addRectBtn"><span class="tool-glyph">▭</span><span><b>Rectangle</b><small>Simple vector shape</small></span><kbd>R</kbd></button>
           <button class="tool-row" id="addTextBtn"><span class="tool-glyph">T</span><span><b>Text layer</b><small>Add a title or label</small></span></button>
@@ -76,7 +79,7 @@
         </div>
         <div class="canvas-wrap panel" id="canvasWrap">
           <canvas id="sceneCanvas" aria-label="Animation stage"></canvas>
-          <div class="canvas-hint" id="canvasHint"><span>✦</span> Import a sprite or add an effect to start animating</div>
+          <div class="canvas-hint" id="canvasHint"><span>✦</span> Choose Brush and draw directly on the canvas</div>
           <div class="canvas-coordinates" id="canvasCoordinates">X 0 · Y 0</div>
           <div class="canvas-bottom-right"><span class="world-indicator"></span> WORLD 2600 × 1500</div>
         </div>
