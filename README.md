@@ -1,30 +1,43 @@
-# FrameForge — 2D Animation Studio
+# FrameForge 2D
 
-A lightweight, no-build 2D animation editor designed to run on GitHub Pages. It uses plain HTML, CSS and JavaScript; there are no npm dependencies or server requirements.
+FrameForge is a lightweight 2D animation studio that runs directly in the browser. It has no build step, backend, package manager, or external runtime dependencies.
 
-## Run locally
+## Use it
 
-Open `index.html` in a modern browser, or use VS Code Live Server. The app is static and can be hosted from the repository root with GitHub Pages.
+Open the published GitHub Pages site, or open `index.html` locally in a modern browser.
 
-## First-build features
+- **Draw:** choose Brush, select a colour and size, then draw directly on the large stage.
+- **Erase:** choose Eraser and click a brush-stroke layer to remove it.
+- **Shapes:** add a rectangle or text from Scene Tools, or use the Rectangle / Ellipse / Line tools in the canvas toolbar.
+- **Sprites:** import PNG, JPG, WebP or SVG images. Drag an image onto the stage or import it through Assets.
+- **VFX:** open VFX Library and add procedural explosion, fire, smoke, sparks, energy and impact effects.
+- **Move:** use Select to drag layers, Camera to move the shot, and Space + drag (or Pan) to move around the world.
+- **Camera:** the world is 2600 × 1500; the camera output is 1280 × 720 and can be zoomed independently.
+- **Animate:** select a layer, move the playhead, adjust its properties, and add keyframes. The timeline interpolates position, size, rotation, opacity and scale.
+- **Preview:** use Preview to see the camera output. Export Project downloads the current camera frame as PNG.
+- **Save:** Save downloads a `.frameforge.json` project and keeps an autosave in browser storage. Open imports a saved project.
 
-- Import PNG, JPG, WebP and SVG sprites.
-- Add rectangle and text layers.
-- Add procedural VFX presets: explosion, fire, smoke, sparks, energy and impact.
-- Drag objects around the world canvas; adjust position, dimensions, rotation, scale and opacity.
-- Independent camera frame with pan and zoom.
-- Object and camera keyframes with smooth interpolation (linear, ease-in, ease-out and ease-in-out foundation).
-- Timeline with frame ruler, playback, frame stepping and keyframe controls.
-- Camera-output preview.
-- Local browser autosave and project JSON import/export.
+## Keyboard shortcuts
 
-## GitHub Pages setup
+| Key | Action |
+| --- | --- |
+| V | Select tool |
+| B | Brush |
+| E | Eraser |
+| C | Camera tool |
+| K | Add keyframe |
+| Space | Play / pause |
+| Delete | Delete selected layer |
+| Ctrl/Cmd + S | Save project |
 
-1. Create a new public repository named `frameforge-2d` under your GitHub account.
-2. Upload the contents of this folder to the repository root (make sure `index.html` is at the root).
-3. In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
-4. Open the Pages URL GitHub shows for the repository.
+## GitHub Pages
 
-## Current limitations
+A GitHub Actions workflow is included at `.github/workflows/pages.yml`.
 
-This is the first functional foundation. MP4/GIF rendering, multi-select editing, advanced easing curves, true sprite-sheet playback, audio tracks and a full undo/redo history are planned for later iterations. The preview window currently previews the camera output; exporting the project saves editable project data, not a rendered video.
+1. Open **Settings → Pages** in this repository.
+2. Under **Build and deployment**, choose **GitHub Actions** as the source.
+3. The workflow deploys automatically whenever a commit is pushed to `main`.
+
+## Technical notes
+
+The app is plain HTML, CSS and JavaScript. Projects and imported sprites are stored locally in the browser or in the downloaded project file. Nothing is uploaded to a server.
