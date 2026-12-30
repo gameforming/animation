@@ -177,6 +177,7 @@
     $('toggleVisibilityBtn').textContent=o.visible?'◉ Hide layer':'◎ Show layer';
   }
   function tracks(){
+    $('previewScrubber').max=String(S.total);$('previewScrubber').value=String(S.frame);
     const ruler=$('ruler'),labels=$('dynamicTrackLabels'),rows=$('dynamicTracks');ruler.innerHTML='';labels.innerHTML='';rows.innerHTML='';
     $('timelineContent').style.width=Math.max(840,S.total*8+20)+'px';
     for(let f=1;f<=S.total;f+=5){const x=(f-1)*8,t=document.createElement('i');t.className='ruler-tick '+((f-1)%10===0?'major':'');t.style.left=x+'px';ruler.appendChild(t);if((f-1)%10===0){const n=document.createElement('span');n.className='ruler-number';n.style.left=x+'px';n.textContent=f;ruler.appendChild(n);}}
@@ -198,7 +199,7 @@
     else {const o=picked(),v={x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,opacity:o.opacity??1,scale:o.scale||1};o.keys=(o.keys||[]).filter(k=>k.frame!==S.frame);o.keys.push({frame:S.frame,values:v,ease:'ease'});}
     dirty();tracks();inspector();toast('Keyframe added at frame '+S.frame);
   }
-  function cameraZoom(v){S.camera.zoom=clamp(Number(v)/100,.35,2);$('cameraZoomOutput').textContent=Math.round(S.camera.zoom*100)+'%';dirty();render();}
+  function cameraZoom(v){S.camera.zoom=clamp(Number(v)/100,.35,2);$('cameraZoomOutput').textContent=Math.round(S.camera.zoom*100)+'%';if(S.camera.keys.length){S.camera.keys=S.camera.keys.filter(k=>k.frame!==S.frame);S.camera.keys.push({frame:S.frame,values:{x:S.camera.x,y:S.camera.y,zoom:S.camera.zoom}});}dirty();tracks();render();}
   function play(){
     S.playing=!S.playing;$('playBtn').textContent=S.playing?'Ⅱ':'▶';$('previewPlayBtn').textContent=S.playing?'Ⅱ':'▶';
     if(S.playing){S.playAt=performance.now();S.playFrame=S.frame;requestAnimationFrame(tick);}else toast('Playback paused');
@@ -270,8 +271,8 @@
     $('deleteKeyBtn').onclick=()=>{const o=picked();if(o)o.keys=(o.keys||[]).filter(k=>k.frame!==S.frame);else S.camera.keys=S.camera.keys.filter(k=>k.frame!==S.frame);tracks();inspector();dirty();render();};
     $('fpsSelect').onchange=e=>{S.fps=Number(e.target.value);timeLabel();dirty();};
     const fields={propX:'x',propY:'y',propW:'w',propH:'h',propRotation:'rotation',propOpacity:'opacity'};
-    Object.keys(fields).forEach(k=>$(k).onchange=e=>{const o=picked();if(!o)return;const n=Number(e.target.value);o[fields[k]]=fields[k]==='opacity'?clamp(n/100,0,1):n;dirty();render();});
-    $('propScale').oninput=e=>{const o=picked();if(o){o.scale=Number(e.target.value)/100;$('scaleOutput').textContent=e.target.value+'%';dirty();render();}};
+    Object.keys(fields).forEach(k=>$(k).onchange=e=>{const o=picked();if(!o)return;const n=Number(e.target.value);o[fields[k]]=fields[k]==='opacity'?clamp(n/100,0,1):n;if(o.keys&&o.keys.length){const v={x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,opacity:o.opacity??1,scale:o.scale||1};o.keys=o.keys.filter(x=>x.frame!==S.frame);o.keys.push({frame:S.frame,values:v,ease:'ease'});}dirty();tracks();render();});
+    $('propScale').oninput=e=>{const o=picked();if(o){o.scale=Number(e.target.value)/100;$('scaleOutput').textContent=e.target.value+'%';if(o.keys&&o.keys.length){const v={x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,opacity:o.opacity??1,scale:o.scale};o.keys=o.keys.filter(x=>x.frame!==S.frame);o.keys.push({frame:S.frame,values:v,ease:'ease'});}dirty();tracks();render();}};
     $('propColor').oninput=e=>{const o=picked();if(o){o.color=e.target.value;dirty();render();}};
     $('propIntensity').oninput=e=>{const o=picked();if(o){o.intensity=Number(e.target.value);$('intensityOutput').textContent=e.target.value+'%';dirty();render();}};
     $('propDuration').onchange=e=>{const o=picked();if(o){o.duration=clamp(Number(e.target.value),1,600);dirty();render();}};
@@ -304,7 +305,7 @@
     addTools();events();resize();tracks();inspector();assets();
     const saved=localStorage.getItem('frameforge-project');if(saved){try{load(JSON.parse(saved));}catch(e){}}
     setInterval(()=>{try{localStorage.setItem('frameforge-project',JSON.stringify(saveData()));$('saveState').textContent='Autosaved';}catch(e){}},12000);
-    $('cameraZoomOutput').textContent='100%';$('zoomLabel').textContent='100%';toast('Ready — select Brush and draw on the canvas');
+    $('cameraZoom').value=String(Math.round(S.camera.zoom*100));$('cameraZoomOutput').textContent=Math.round(S.camera.zoom*100)+'%';$('zoomLabel').textContent='100%';toast('Ready — select Brush and draw on the canvas');
   }
   init();
 })();
