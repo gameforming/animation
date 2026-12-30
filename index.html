@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101319" />
+  <meta name="description" content="FrameForge — a lightweight 2D animation studio for sprites, keyframes, camera moves and visual effects." />
+  <title>FrameForge — 2D Animation Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><div class="brand-name">FRAMEFORGE</div><div class="brand-subtitle">2D ANIMATION STUDIO</div></div>
+      </div>
+      <div class="project-heading">
+        <span class="project-dot"></span>
+        <input id="projectName" value="Untitled animation" aria-label="Project name" />
+        <span class="save-state" id="saveState">All changes saved</span>
+      </div>
+      <div class="top-actions">
+        <button class="top-button" id="newProjectBtn" title="New project">＋ <span>New</span></button>
+        <button class="top-button" id="saveProjectBtn" title="Save project">↧ <span>Save</span></button>
+        <button class="top-button" id="loadProjectBtn" title="Open project">↥ <span>Open</span></button>
+        <button class="export-button" id="exportProjectBtn">Export project <span>↗</span></button>
+        <input type="file" id="projectFileInput" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="left-panel panel">
+        <div class="panel-tabs"><button class="panel-tab active" data-tab="assets">Assets</button><button class="panel-tab" data-tab="effects">VFX Library</button></div>
+        <section class="tab-content active" id="assetsTab">
+          <div class="section-heading"><span>YOUR ASSETS</span><button class="icon-button" id="addImageBtn" title="Import image">＋</button></div>
+          <button class="upload-drop" id="uploadDrop">
+            <span class="upload-icon">＋</span><strong>Import sprites</strong><small>Drop files here or browse</small><small class="file-types">PNG · JPG · WEBP · SVG</small>
+          </button>
+          <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden />
+          <div class="asset-list" id="assetList"><div class="empty-note">Your imported images will appear here.</div></div>
+          <div class="section-heading scene-heading"><span>SCENE TOOLS</span></div>
+          <button class="tool-row" id="addRectBtn"><span class="tool-glyph">▭</span><span><b>Rectangle</b><small>Simple vector shape</small></span><kbd>R</kbd></button>
+          <button class="tool-row" id="addTextBtn"><span class="tool-glyph">T</span><span><b>Text layer</b><small>Add a title or label</small></span></button>
+          <button class="tool-row" id="addCameraBtn"><span class="tool-glyph camera-glyph">▣</span><span><b>Camera frame</b><small>Adjust the final shot</small></span></button>
+        </section>
+        <section class="tab-content" id="effectsTab">
+          <div class="section-heading"><span>DRAG INTO SCENE</span><span class="tiny-count">06 PRESETS</span></div>
+          <div class="effect-grid">
+            <button class="effect-card" data-effect="explosion"><span class="effect-preview explosion-preview">✹</span><b>Explosion</b><small>Blast · impact</small></button>
+            <button class="effect-card" data-effect="fire"><span class="effect-preview fire-preview">♨</span><b>Fire</b><small>Flames · burn</small></button>
+            <button class="effect-card" data-effect="smoke"><span class="effect-preview smoke-preview">☁</span><b>Smoke</b><small>Cloud · dust</small></button>
+            <button class="effect-card" data-effect="sparks"><span class="effect-preview sparks-preview">✳</span><b>Sparks</b><small>Particles · debris</small></button>
+            <button class="effect-card" data-effect="energy"><span class="effect-preview energy-preview">ϟ</span><b>Energy</b><small>Magic · electric</small></button>
+            <button class="effect-card" data-effect="impact"><span class="effect-preview impact-preview">✦</span><b>Impact</b><small>Hit · shockwave</small></button>
+          </div>
+          <div class="library-tip"><span>✦</span><p>Effects are procedural and adjustable. Select one in the scene to change its size, colour and duration.</p></div>
+        </section>
+      </aside>
+
+      <section class="center-column">
+        <div class="canvas-toolbar panel">
+          <div class="tool-group">
+            <button class="canvas-tool active" data-tool="select" title="Select and move (V)">↖</button>
+            <button class="canvas-tool" data-tool="camera" title="Move camera (C)">▣</button>
+            <button class="canvas-tool" data-tool="pan" title="Pan workspace (Space + drag)">✥</button>
+          </div>
+          <div class="toolbar-divider"></div>
+          <button class="canvas-tool" id="zoomOutBtn" title="Zoom out">−</button>
+          <span class="zoom-label" id="zoomLabel">Fit</span>
+          <button class="canvas-tool" id="zoomInBtn" title="Zoom in">＋</button>
+          <button class="canvas-tool" id="fitViewBtn" title="Fit world in view">⛶</button>
+          <div class="toolbar-spacer"></div>
+          <div class="view-chip"><span class="live-dot"></span> WORLD VIEW</div>
+          <button class="preview-button" id="previewBtn">▶ Preview</button>
+        </div>
+        <div class="canvas-wrap panel" id="canvasWrap">
+          <canvas id="sceneCanvas" aria-label="Animation stage"></canvas>
+          <div class="canvas-hint" id="canvasHint"><span>✦</span> Import a sprite or add an effect to start animating</div>
+          <div class="canvas-coordinates" id="canvasCoordinates">X 0 · Y 0</div>
+          <div class="canvas-bottom-right"><span class="world-indicator"></span> WORLD 2600 × 1500</div>
+        </div>
+        <section class="timeline-panel panel">
+          <div class="timeline-topline">
+            <div class="timeline-title"><span class="timeline-icon">▤</span><b>Timeline</b><span class="timeline-subtitle">ANIMATION SEQUENCE</span></div>
+            <div class="timeline-controls">
+              <button class="mini-button" id="goStartBtn" title="Go to first frame">|◀</button>
+              <button class="play-button" id="playBtn" title="Play / pause">▶</button>
+              <button class="mini-button" id="goEndBtn" title="Go to last frame">▶|</button>
+              <span class="control-divider"></span>
+              <button class="mini-button" id="addKeyBtn" title="Add keyframe (K)">◆ <small>Key</small></button>
+              <button class="mini-button" id="duplicateKeyBtn" title="Duplicate selected keyframe">⧉</button>
+              <button class="mini-button danger-hover" id="deleteKeyBtn" title="Delete keyframe">⌫</button>
+            </div>
+            <div class="timeline-duration"><label for="fpsSelect">FPS</label><select id="fpsSelect"><option>24</option><option>30</option><option>60</option></select><span class="duration-sep">·</span><span id="currentTime">00:00:00</span></div>
+          </div>
+          <div class="timeline-body">
+            <div class="track-labels">
+              <div class="ruler-spacer"><span>LAYERS</span><button id="addLayerBtn" title="Add shape layer">＋</button></div>
+              <div class="track-label camera-track-label"><span class="track-eye">◉</span><span class="track-color camera-color"></span><b>Camera</b><span class="track-lock">◇</span></div>
+              <div class="track-label" id="emptyTrackLabel"><span class="track-eye">◉</span><span class="track-color"></span><span class="track-empty">Add an object to create a track</span></div>
+              <div id="dynamicTrackLabels"></div>
+            </div>
+            <div class="timeline-scroll" id="timelineScroll">
+              <div class="timeline-content" id="timelineContent">
+                <div class="ruler" id="ruler"></div>
+                <div class="track-lane camera-lane" id="cameraLane"><div class="key-layer" id="cameraKeys"></div></div>
+                <div id="dynamicTracks"></div>
+                <div class="playhead-line" id="playheadLine"><div class="playhead-cap"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="timeline-footer"><span><kbd>Space</kbd> Play / pause</span><span><kbd>K</kbd> Add keyframe</span><span><kbd>V</kbd> Select</span><span class="timeline-footer-spacer"></span><button id="addFramesBtn">＋ Add 60 frames</button></div>
+        </section>
+      </section>
+
+      <aside class="right-panel panel">
+        <div class="properties-header"><div><span class="properties-kicker">INSPECTOR</span><h2>Properties</h2></div><button class="icon-button" id="resetPropsBtn" title="Reset values">↺</button></div>
+        <div id="noSelection" class="no-selection"><div class="selection-symbol">◇</div><b>Nothing selected</b><p>Select an object in the canvas or timeline to edit its properties.</p></div>
+        <div id="propertiesContent" class="properties-content" hidden>
+          <div class="selected-object"><div class="object-thumb" id="objectThumb">▧</div><div class="object-ident"><b id="selectedName">Object</b><small id="selectedType">SPRITE LAYER</small></div><button class="icon-button" id="renameObjectBtn" title="Rename layer">✎</button></div>
+          <div class="property-section"><div class="property-title">TRANSFORM <span>⌄</span></div>
+            <div class="property-grid">
+              <label>X position <div class="number-field"><input id="propX" type="number" step="1"/><span>px</span></div></label>
+              <label>Y position <div class="number-field"><input id="propY" type="number" step="1"/><span>px</span></div></label>
+              <label>Width <div class="number-field"><input id="propW" type="number" min="1"/><span>px</span></div></label>
+              <label>Height <div class="number-field"><input id="propH" type="number" min="1"/><span>px</span></div></label>
+              <label>Rotation <div class="number-field"><input id="propRotation" type="number" step="1"/><span>°</span></div></label>
+              <label>Opacity <div class="number-field"><input id="propOpacity" type="number" min="0" max="100"/><span>%</span></div></label>
+            </div>
+            <label class="range-label">Scale <output id="scaleOutput">100%</output></label><input id="propScale" class="range-input" type="range" min="10" max="300" value="100"/>
+          </div>
+          <div class="property-section" id="effectProperties" hidden><div class="property-title">EFFECT SETTINGS <span>✦</span></div>
+            <label class="field-label">Effect colour<input id="propColor" type="color" value="#ff7a35"/></label>
+            <label class="range-label">Intensity <output id="intensityOutput">80%</output></label><input id="propIntensity" class="range-input" type="range" min="10" max="150" value="80"/>
+            <label class="field-label">Duration (frames)<input id="propDuration" type="number" min="1" max="600" value="48"/></label>
+          </div>
+          <div class="property-section"><div class="property-title">ANIMATION <span>⌄</span></div>
+            <div class="animation-info"><span class="key-diamond">◆</span><span id="keyInfo">No keyframe at current frame</span></div>
+            <button class="wide-outline-button" id="propertyAddKeyBtn">＋ Add keyframe at frame <span id="propertyFrameNumber">1</span></button>
+          </div>
+          <div class="property-section layer-actions"><button id="toggleVisibilityBtn">◉ Hide layer</button><button id="deleteObjectBtn">⌫ Delete layer</button></div>
+        </div>
+        <div class="camera-inspector" id="cameraInspector"><div class="property-title">CAMERA SETTINGS <span>⌄</span></div><div class="camera-readout"><span>OUTPUT</span><b>1280 × 720</b></div><label class="field-label">Zoom <output id="cameraZoomOutput">100%</output><input type="range" class="range-input" id="cameraZoom" min="35" max="200" value="100"/></label><div class="animation-info"><span class="key-diamond">◆</span><span>Camera has independent keyframes</span></div><button class="wide-outline-button" id="cameraKeyBtn">＋ Add camera keyframe</button><p class="inspector-tip">Choose the camera tool and drag the frame to move the shot. Use the zoom slider to change how much of the world the camera sees.</p></div>
+        <div class="inspector-bottom"><span class="status-pip"></span> LOCAL PROJECT <span class="inspector-version">v0.1.0</span></div>
+      </aside>
+    </main>
+    <div class="statusbar"><span><span class="status-pip"></span> Ready</span><span id="statusMessage">Select an object to begin</span><span class="statusbar-right">FRAMEFORGE PREVIEW <span>·</span> BROWSER EDITION</span></div>
+  </div>
+  <div class="modal-backdrop" id="previewModal" hidden><div class="preview-window"><div class="preview-head"><div><b>Animation preview</b><small>CAMERA OUTPUT · 1280 × 720</small></div><button class="close-modal" id="closePreviewBtn">✕</button></div><div class="preview-stage-wrap"><canvas id="previewCanvas"></canvas></div><div class="preview-controls"><button class="play-button" id="previewPlayBtn">▶</button><span id="previewFrameLabel">Frame 1 / 120</span><input type="range" id="previewScrubber" min="1" max="120" value="1"/><button class="mini-button" id="previewRestartBtn">↺ Restart</button></div></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="src/app.js"></script>
+</body>
+</html>
