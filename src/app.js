@@ -103,6 +103,7 @@
     return {x:a.values.x+(b.values.x-a.values.x)*e,y:a.values.y+(b.values.y-a.values.y)*e,zoom:a.values.zoom+(b.values.zoom-a.values.zoom)*e};
   }
   function drawEffect(g,o,f,w,h) {
+    if (f < (o.startFrame || 1)) return;
     const t=clamp((f-(o.startFrame||1))/(o.duration||48),0,1), n=o.effect==='smoke'?16:24, base=g.globalAlpha;
     for(let i=0;i<n;i++){
       const a=i*2.399, radius=(Math.min(w,h)*(.06+(i%6)*.035))*(.2+t)*(o.intensity||80)/80;
@@ -196,7 +197,7 @@
   function timeLabel(){const s=(S.frame-1)/S.fps,m=String(Math.floor(s/60)).padStart(2,'0'),sec=String(Math.floor(s%60)).padStart(2,'0'),ff=String(Math.floor((s%1)*S.fps)).padStart(2,'0');$('currentTime').textContent=m+':'+sec+':'+ff;}
   function keyframe(camera){
     if(camera || !picked()){const v={x:S.camera.x,y:S.camera.y,zoom:S.camera.zoom};S.camera.keys=S.camera.keys.filter(k=>k.frame!==S.frame);S.camera.keys.push({frame:S.frame,values:v});}
-    else {const o=picked(),v={x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,opacity:o.opacity??1,scale:o.scale||1};o.keys=(o.keys||[]).filter(k=>k.frame!==S.frame);o.keys.push({frame:S.frame,values:v,ease:'ease'});}
+    else {const o=picked(),v=propsAt(o,S.frame);Object.assign(o,v);o.keys=(o.keys||[]).filter(k=>k.frame!==S.frame);o.keys.push({frame:S.frame,values:Object.assign({},v),ease:'ease'});}
     dirty();tracks();inspector();toast('Keyframe added at frame '+S.frame);
   }
   function cameraZoom(v){S.camera.zoom=clamp(Number(v)/100,.35,2);$('cameraZoomOutput').textContent=Math.round(S.camera.zoom*100)+'%';if(S.camera.keys.length){S.camera.keys=S.camera.keys.filter(k=>k.frame!==S.frame);S.camera.keys.push({frame:S.frame,values:{x:S.camera.x,y:S.camera.y,zoom:S.camera.zoom}});}dirty();tracks();render();}
@@ -212,18 +213,18 @@
   function pointerDown(e){
     if(e.button!==0)return;const r=canvas.getBoundingClientRect(),p=worldAt(e.clientX-r.left,e.clientY-r.top);
     if(S.space||S.tool==='pan'){S.drag={kind:'pan',sx:e.clientX,sy:e.clientY,px:S.panX,py:S.panY};canvas.setPointerCapture(e.pointerId);return;}
-    if(S.tool==='camera'){S.drag={kind:'camera',sx:e.clientX,sy:e.clientY,x:S.camera.x,y:S.camera.y};canvas.setPointerCapture(e.pointerId);return;}
+    if(S.tool==='camera'){const cam=camAt(S.frame);S.camera.x=cam.x;S.camera.y=cam.y;S.camera.zoom=cam.zoom;S.drag={kind:'camera',sx:e.clientX,sy:e.clientY,x:cam.x,y:cam.y};canvas.setPointerCapture(e.pointerId);return;}
     if(S.tool==='erase'){const o=hit(p);if(o && o.type==='path'){S.objects=S.objects.filter(x=>x.id!==o.id);S.selected=null;tracks();inspector();dirty();render();}return;}
     if(S.tool==='draw'){S.drawing={kind:'path',points:[p],color:S.color,brush:S.brush};canvas.setPointerCapture(e.pointerId);render();return;}
     if(['rect','ellipse','line'].includes(S.tool)){S.drawing={kind:S.tool,points:[p,p],color:S.color,brush:S.brush};canvas.setPointerCapture(e.pointerId);return;}
-    const o=hit(p);if(o){select(o.id);S.drag={kind:'object',id:o.id,sx:p.x,sy:p.y,x:o.x,y:o.y};canvas.setPointerCapture(e.pointerId);}else select(null);
+    const o=hit(p);if(o){select(o.id);const v=propsAt(o,S.frame);S.drag={kind:'object',id:o.id,sx:p.x,sy:p.y,base:Object.assign({},v)};canvas.setPointerCapture(e.pointerId);}else select(null);
   }
   function pointerMove(e){
     const r=canvas.getBoundingClientRect(),p=worldAt(e.clientX-r.left,e.clientY-r.top);
     $('canvasCoordinates').textContent='X '+Math.round(p.x)+' · Y '+Math.round(p.y);
     if(S.drag?.kind==='pan'){S.panX=S.drag.px+e.clientX-S.drag.sx;S.panY=S.drag.py+e.clientY-S.drag.sy;render();return;}
-    if(S.drag?.kind==='camera'){const m=metrics();S.camera.x=S.drag.x+(e.clientX-S.drag.sx)/m.scale;S.camera.y=S.drag.y+(e.clientY-S.drag.sy)/m.scale;if(S.camera.keys.length){S.camera.keys=S.camera.keys.filter(k=>k.frame!==S.frame);S.camera.keys.push({frame:S.frame,values:{x:S.camera.x,y:S.camera.y,zoom:S.camera.zoom}});}dirty();render();return;}
-    if(S.drag?.kind==='object'){const o=S.objects.find(x=>x.id===S.drag.id);if(o){o.x=S.drag.x+p.x-S.drag.sx;o.y=S.drag.y+p.y-S.drag.sy;if(o.keys&&o.keys.length){const v={x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,opacity:o.opacity??1,scale:o.scale||1};o.keys=o.keys.filter(k=>k.frame!==S.frame);o.keys.push({frame:S.frame,values:v,ease:'ease'});}dirty();inspector();render();}return;}
+    if(S.drag?.kind==='camera'){const m=metrics();S.camera.x=S.drag.x+(e.clientX-S.drag.sx)/m.scale;S.camera.y=S.drag.y+(e.clientY-S.drag.sy)/m.scale;if(S.camera.keys.length){S.camera.keys=S.camera.keys.filter(k=>k.frame!==S.frame);S.camera.keys.push({frame:S.frame,values:{x:S.camera.x,y:S.camera.y,zoom:S.camera.zoom}});}dirty();tracks();render();return;}
+    if(S.drag?.kind==='object'){const o=S.objects.find(x=>x.id===S.drag.id);if(o){const v=Object.assign({},S.drag.base,{x:S.drag.base.x+p.x-S.drag.sx,y:S.drag.base.y+p.y-S.drag.sy});Object.assign(o,v);if(o.keys&&o.keys.length){o.keys=o.keys.filter(k=>k.frame!==S.frame);o.keys.push({frame:S.frame,values:v,ease:'ease'});}dirty();inspector();render();}return;}
     if(S.drawing){if(S.drawing.kind==='path')S.drawing.points.push(p);else S.drawing.points[1]=p;render();}
   }
   function pointerUp(){
@@ -271,8 +272,8 @@
     $('deleteKeyBtn').onclick=()=>{const o=picked();if(o)o.keys=(o.keys||[]).filter(k=>k.frame!==S.frame);else S.camera.keys=S.camera.keys.filter(k=>k.frame!==S.frame);tracks();inspector();dirty();render();};
     $('fpsSelect').onchange=e=>{S.fps=Number(e.target.value);timeLabel();dirty();};
     const fields={propX:'x',propY:'y',propW:'w',propH:'h',propRotation:'rotation',propOpacity:'opacity'};
-    Object.keys(fields).forEach(k=>$(k).onchange=e=>{const o=picked();if(!o)return;const n=Number(e.target.value);o[fields[k]]=fields[k]==='opacity'?clamp(n/100,0,1):n;if(o.keys&&o.keys.length){const v={x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,opacity:o.opacity??1,scale:o.scale||1};o.keys=o.keys.filter(x=>x.frame!==S.frame);o.keys.push({frame:S.frame,values:v,ease:'ease'});}dirty();tracks();render();});
-    $('propScale').oninput=e=>{const o=picked();if(o){o.scale=Number(e.target.value)/100;$('scaleOutput').textContent=e.target.value+'%';if(o.keys&&o.keys.length){const v={x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0,opacity:o.opacity??1,scale:o.scale};o.keys=o.keys.filter(x=>x.frame!==S.frame);o.keys.push({frame:S.frame,values:v,ease:'ease'});}dirty();tracks();render();}};
+    Object.keys(fields).forEach(k=>$(k).onchange=e=>{const o=picked();if(!o)return;const v=propsAt(o,S.frame),n=Number(e.target.value);v[fields[k]]=fields[k]==='opacity'?clamp(n/100,0,1):n;Object.assign(o,v);if(o.keys&&o.keys.length){o.keys=o.keys.filter(x=>x.frame!==S.frame);o.keys.push({frame:S.frame,values:Object.assign({},v),ease:'ease'});}dirty();tracks();render();});
+    $('propScale').oninput=e=>{const o=picked();if(o){const v=propsAt(o,S.frame);v.scale=Number(e.target.value)/100;Object.assign(o,v);$('scaleOutput').textContent=e.target.value+'%';if(o.keys&&o.keys.length){o.keys=o.keys.filter(x=>x.frame!==S.frame);o.keys.push({frame:S.frame,values:Object.assign({},v),ease:'ease'});}dirty();tracks();render();}};
     $('propColor').oninput=e=>{const o=picked();if(o){o.color=e.target.value;dirty();render();}};
     $('propIntensity').oninput=e=>{const o=picked();if(o){o.intensity=Number(e.target.value);$('intensityOutput').textContent=e.target.value+'%';dirty();render();}};
     $('propDuration').onchange=e=>{const o=picked();if(o){o.duration=clamp(Number(e.target.value),1,600);dirty();render();}};
